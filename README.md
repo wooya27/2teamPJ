@@ -2,6 +2,13 @@
 
 IPTV/케이블 VOD 콘텐츠 대상 **지능형 추천 + 광고 시스템** 풀스택 구현 프로젝트.
 
+## 개인화 추천 엔진 살펴보기
+
+[CF_Engine](CF_Engine/README.md)은 시청 이력을 바탕으로 사용자별 추천 후보 20개를 생성해 다음 추천 단계로 전달합니다.
+
+- **구현** · [시청 이력 처리](CF_Engine/src/data_loader.py) → [ALS 학습](CF_Engine/src/als_model.py) → [추천 후보 정리](CF_Engine/src/recommender.py) → [DB 저장](CF_Engine/src/db_writer.py)
+- **검증** · [평가 결과](CF_Engine/docs/eval_report.md) · [신규 사용자 대응 테스트](CF_Engine/tests/test_fallback.py) · [전체 테스트 코드](CF_Engine/tests/)
+
 ---
 
 ## 시스템 아키텍처

@@ -24,3 +24,6 @@ __pycache__/
 
 # .gitkeep은 추적
 !data/.gitkeep
+
+# 주기적으로 생성되는 크롤링 중간 점검 기록
+/docs/reports/crawl_progress/progress_????????_??????.md
