@@ -29,19 +29,24 @@ docs/       설계·평가 리포트, AUTOMATION.md, progress/ 보강 중간보�
 
 ## 실행
 
+모든 블록은 저장소 루트에서 시작합니다. Python 3.12 환경에서 루트 의존성을 설치한 뒤 실행합니다.
+
 ```bash
-conda activate myenv
-
-# 학습 + 적재 (정기 배치)
-python scripts/run_pipeline.py                 # 재시도·로그 포함
-python scripts/train.py --dry-run              # DB 저장 없이 추천만
-
-# 평가
-python scripts/evaluate.py --split temporal --k 20
-python scripts/full_eval.py --mode fair --k 10
-
-# 테스트
 python -m pytest CF_Engine/tests/ -q
+```
+
+아래 예시는 Bash 서브셸을 사용해 실행 후 루트로 돌아옵니다. 학습과 평가는 시청 이력과 DB 설정이 필요합니다.
+
+```bash
+(cd CF_Engine && python scripts/train.py --dry-run)
+(cd CF_Engine && python scripts/evaluate.py --split temporal --k 20)
+(cd CF_Engine && python scripts/full_eval.py --mode fair --k 10)
+```
+
+DB에 결과를 저장하는 정기 배치는 대상 DB를 확인한 뒤 별도로 실행합니다.
+
+```bash
+(cd CF_Engine && python scripts/run_pipeline.py)
 ```
 
 ## 설정 (`config/als_config.yaml`)
@@ -64,5 +69,5 @@ CLI `--filter-quality` / `--no-filter-quality` 로 실행 단위 override.
 
 ## 포트폴리오 보강 기록
 
-`CF_Engine_11.md` 작업계획에 따른 보강 내역은 [`docs/progress/`](docs/progress/)
+평가와 자동화 개선 과정은 [`docs/progress/`](docs/progress/)
 (P0-1 ~ P2 블록별 중간보고서).

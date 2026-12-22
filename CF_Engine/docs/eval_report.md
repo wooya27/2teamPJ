@@ -1,7 +1,7 @@
 # CF_Engine 평가 리포트 (통합)
 
 > 개별 eval_report_*.md 9개를 하나로 정리 (2026-03-18)
-> 상세 분석: `docs/full_eval_report_20260317_162537.md`
+> 상세 분석: [상세 평가 보고서](eval_report_detail.md)
 
 ---
 

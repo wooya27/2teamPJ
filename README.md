@@ -2,9 +2,18 @@
 
 IPTV/케이블 VOD 콘텐츠 대상 **지능형 추천 + 광고 시스템** 풀스택 구현 프로젝트.
 
-## 개인화 추천 엔진 살펴보기
+## 개인 기여 · 협업 필터링 추천 엔진 (wooya27)
 
-[CF_Engine](CF_Engine/README.md)은 시청 이력을 바탕으로 사용자별 추천 후보 20개를 생성해 다음 추천 단계로 전달합니다.
+[CF_Engine](CF_Engine/README.md)은 시청 이력을 바탕으로 사용자별 최대 20개 추천 결과를 다음 단계로 전달합니다. 제가 맡은 범위는 시청 이력 처리, ALS 학습, 추천 결과 정리와 적재, 품질 검증입니다.
+
+시리즈가 겹쳐 결과가 부족해질 수 있어 ALS에서는 기본적으로 목표의 3배까지 후보를 가져옵니다. 콘텐츠 수를 상한으로 두고, 시리즈 중복 처리 후 최종 순위를 제한합니다.
+
+| 평가 조건 | 평가 사용자 | NDCG@10 | HitRate@10 |
+|---|---:|---:|---:|
+| 품질 필터 해제 | 166,766명 | 0.2353 | 0.3829 |
+| 포스터와 임베딩이 있는 콘텐츠 | 147,104명 | 0.2659 | 0.4176 |
+
+2026-03-17 오프라인 평가 기록입니다. 두 조건은 평가 사용자와 후보군이 달라 수치 차이 전체를 모델 개선 효과로 볼 수 없습니다.
 
 - **구현** · [시청 이력 처리](CF_Engine/src/data_loader.py) → [ALS 학습](CF_Engine/src/als_model.py) → [추천 후보 정리](CF_Engine/src/recommender.py) → [DB 저장](CF_Engine/src/db_writer.py)
 - **검증** · [평가 결과](CF_Engine/docs/eval_report.md) · [신규 사용자 대응 테스트](CF_Engine/tests/test_fallback.py) · [전체 테스트 코드](CF_Engine/tests/)
@@ -66,9 +75,9 @@ IPTV/케이블 VOD 콘텐츠 대상 **지능형 추천 + 광고 시스템** 풀�
 
 ---
 
-## 브랜치 구조
+## 팀 개발 당시 브랜치와 모듈
 
-각 브랜치는 독립 모듈이며, 브랜치명 = 작업 디렉터리명.
+아래 표는 팀 개발 당시의 역할과 상태입니다. 이 저장소의 main에는 여러 모듈이 함께 들어 있으며, 실행할 때 모듈별 브랜치 전환은 필요하지 않습니다.
 
 ### Phase 1 — 데이터 인프라
 
@@ -164,30 +173,32 @@ API_Server/
 
 ## 시작 방법
 
+Python 3.12 가상환경에서 실행합니다. [원본 팀 저장소](https://github.com/dhwang0803-glitch/dxshcool)와 아래 포트폴리오 사본의 경로가 다릅니다.
+
 ```bash
-# 1. 클론
-git clone https://github.com/dhwang0803-glitch/dxshcool.git
-cd dxshcool
-
-# 2. 환경 설정
-conda activate myenv          # Python 3.12
-pip install -r requirements.txt
-
-# 3. 환경변수 설정
-cp .env.example .env
-# .env에 실제 값 입력 (관리자에게 문의)
-
-# 4. 브랜치 체크아웃
-git checkout <브랜치명>
-
-# 5. API 서버 실행 (API_Server 브랜치)
-cd API_Server
-uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+git clone https://github.com/wooya27/2teamPJ.git
+cd 2teamPJ
+python -m pip install -r requirements.txt
+python -m pytest CF_Engine/tests/ -q
 ```
 
----
+2026-12-22에 Python 3.12에서 CF 테스트 78개가 통과했습니다. 후보 수와 최종 순위 제한을 따로 검사합니다. 운영 DB 적재나 서비스 배포 결과는 포함하지 않습니다.
 
-## 배포
+### API 서버 실행
+
+아래 절차에는 PostgreSQL 접속 정보와 데이터가 필요합니다. 기존 환경 파일이 있으면 유지하고, 새로 구성할 때만 예시를 복사하세요.
+
+```bash
+cp -n .env.example .env
+# .env를 작성한 뒤 실행
+cd API_Server
+python -m pip install -r requirements.txt
+python -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
+```
+
+추천 모델 학습과 평가 절차는 [CF 실행 안내](CF_Engine/README.md)를 참고하세요.
+
+## 팀 프로젝트 배포 기록
 
 | 환경 | 서비스 | 소스 브랜치 |
 |------|--------|-----------|
@@ -198,7 +209,7 @@ uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 
 ---
 
-## 협업 규칙
+## 팀 프로젝트 협업 규칙
 
 - `main` 브랜치 직접 Push **금지** — 반드시 Pull Request
 - 각 브랜치는 자기 폴더 내 파일만 커밋 (다른 브랜치 폴더 수정 금지)

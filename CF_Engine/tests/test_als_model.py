@@ -38,15 +38,25 @@ def test_factor_vectors_shape():
     assert model.item_factors.shape == (n_items, factors)
 
 
-def test_recommend_returns_k_items():
+@pytest.mark.parametrize("top_k, expected_candidates", [(5, 15), (12, 30)])
+def test_recommend_candidates_and_final_ranks(top_k, expected_candidates):
+    from CF_Engine.src.recommender import build_records
+
     mat = _sample_matrix()
     model = ALSModel.train(mat, factors=16, iterations=3)
-    top_k = 5
     user_ids, item_indices, scores = ALSModel.recommend_all(model, mat, top_k=top_k)
 
     assert len(user_ids) == mat.shape[0]
-    assert item_indices.shape == (mat.shape[0], top_k)
-    assert scores.shape == (mat.shape[0], top_k)
+    assert item_indices.shape == (mat.shape[0], expected_candidates)
+    assert scores.shape == (mat.shape[0], expected_candidates)
+
+    # ALS oversamples before series deduplication. Only the final rows are capped at K.
+    rows = build_records(user_ids, item_indices, scores,
+                         {i: i for i in user_ids}, {i: i for i in range(mat.shape[1])},
+                         top_k=top_k)
+    for uid in user_ids:
+        ranks = [r["rank"] for r in rows if r["user_id_fk"] == uid]
+        assert ranks == list(range(1, top_k + 1))
 
 
 class TestALSModelClass:
